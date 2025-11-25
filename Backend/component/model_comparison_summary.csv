@@ -1,0 +1,31 @@
+model,accuracy_test,precision_weighted_test,recall_weighted_test,f1_weighted_test,cv_f1_mean,cv_f1_std,confusion_matrix,classification_report
+DecisionTree,0.8833333333333333,0.8822222222222221,0.8833333333333333,0.8800417972831766,0.7940223345188626,0.03653428963383768,"[[40  2]
+ [ 5 13]]","              precision    recall  f1-score   support
+
+           0       0.89      0.95      0.92        42
+           1       0.87      0.72      0.79        18
+
+    accuracy                           0.88        60
+   macro avg       0.88      0.84      0.85        60
+weighted avg       0.88      0.88      0.88        60
+"
+RandomForest,0.8,0.7925465838509318,0.8,0.7920454545454546,0.7640167551717095,0.0662607665809773,"[[38  4]
+ [ 8 10]]","              precision    recall  f1-score   support
+
+           0       0.83      0.90      0.86        42
+           1       0.71      0.56      0.62        18
+
+    accuracy                           0.80        60
+   macro avg       0.77      0.73      0.74        60
+weighted avg       0.79      0.80      0.79        60
+"
+LogisticRegression,0.7166666666666667,0.6922077922077922,0.7166666666666667,0.693368700265252,0.7566547331526485,0.07523193403212601,"[[37  5]
+ [12  6]]","              precision    recall  f1-score   support
+
+           0       0.76      0.88      0.81        42
+           1       0.55      0.33      0.41        18
+
+    accuracy                           0.72        60
+   macro avg       0.65      0.61      0.61        60
+weighted avg       0.69      0.72      0.69        60
+"

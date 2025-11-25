@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crop Health Prediction</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e3f2fd, #e8f5e9);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffffdd;
+      border-radius: 18px;
+      padding: 18px 18px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #a5d6a7, #2e7d32);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1b5e20;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #607d8b;
+    }
+
+    .form-section {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #455a64;
+    }
+
+    .form-group input,
+    .form-group select {
+      border-radius: 10px;
+      border: 1px solid #cfd8dc;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+      background-color: #fafafa;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #2e7d32;
+      box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.15);
+      background-color: #ffffff;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, opacity 0.12s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #43a047, #2e7d32);
+      color: white;
+      box-shadow: 0 10px 20px rgba(76, 175, 80, 0.35);
+    }
+
+    .btn-secondary {
+      background: #eceff1;
+      color: #455a64;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px dashed #cfd8dc;
+      color: #546e7a;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      box-shadow: none;
+      opacity: 0.85;
+    }
+
+    .demo-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .result-card {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 14px 14px 16px;
+      background: #eceff1;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card.healthy {
+      background: radial-gradient(circle at top left, #c8e6c9, #2e7d32);
+      color: #e8f5e9;
+    }
+
+    .result-card.unhealthy {
+      background: radial-gradient(circle at top left, #ffcdd2, #c62828);
+      color: #ffebee;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .result-label {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .result-chip {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .result-details {
+      margin-top: 6px;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .burst {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.7), transparent);
+      top: -40px;
+      right: -40px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .burst.active {
+      animation: burst 0.7s ease-out;
+    }
+
+    @keyframes burst {
+      0% {
+        transform: scale(0.3);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: white;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      display: none;
+      z-index: 9999;
+    }
+
+    .toast.success {
+      background: #2e7d32;
+    }
+
+    .toast.error {
+      background: #c62828;
+    }
+
+    @media (max-width: 480px) {
+      .form-section {
+        grid-template-columns: 1fr;
+      }
+      .app-container {
+        padding: 16px 14px 22px;
+      }
+      .demo-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-container">
+    <div class="header">
+      <div class="logo-circle">🌱</div>
+      <div>
+        <div class="title">Crop Health Checker</div>
+        <div class="subtitle">Enter field details to predict crop health</div>
+      </div>
+    </div>
+
+    <form id="crop-form">
+      <div class="form-section">
+        <div class="form-group">
+          <label for="cropType">Crop Type</label>
+          <select id="cropType" required>
+            <option value="">Select crop</option>
+            <option value="Tomato">Tomato</option>
+            <option value="Capsicum">Capsicum</option>
+            <option value="Cabbage">Cabbage</option>
+            <option value="Bean">Bean</option>
+            <option value="Chili">Chili</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="soilType">Soil Type</label>
+          <select id="soilType" required>
+            <option value="">Select soil</option>
+            <option value="Well-drained">Well-drained</option>
+            <option value="Loamy Soil">Loamy Soil</option>
+            <option value="Clay Soil">Clay Soil</option>
+            <option value="Sandy Soil">Sandy Soil</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="phValue">pH Value</label>
+          <input
+            type="number"
+            step="0.01"
+            id="phValue"
+            placeholder="e.g. 6.5"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="potassium">Potassium (ppm)</label>
+          <input
+            type="number"
+            step="0.01"
+            id="potassium"
+            placeholder="e.g. 300"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="phosphorus">Phosphorus (ppm)</label>
+          <input
+            type="number"
+            step="0.01"
+            id="phosphorus"
+            placeholder="e.g. 80"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="sunlight">Sunlight Hours</label>
+          <input
+            type="number"
+            step="0.01"
+            id="sunlight"
+            placeholder="e.g. 8"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="temperature">Temperature (°C)</label>
+          <input
+            type="number"
+            step="0.01"
+            id="temperature"
+            placeholder="e.g. 25"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="humidity">Humidity (%)</label>
+          <input
+            type="number"
+            step="0.01"
+            id="humidity"
+            placeholder="e.g. 75"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">
+          <span>Predict Health</span> 🌾
+        </button>
+        <button type="button" class="btn btn-secondary" id="clearBtn">
+          Clear
+        </button>
+      </div>
+
+      <div class="demo-row">
+        <button type="button" class="btn-ghost" id="demoHealthy">
+          Load Healthy Sample
+        </button>
+        <button type="button" class="btn-ghost" id="demoUnhealthy">
+          Load Unhealthy Sample
+        </button>
+      </div>
+    </form>
+
+    <div class="result-card" id="resultCard">
+      <div class="burst" id="burst"></div>
+      <div class="result-header">
+        <div class="result-label" id="resultLabel">--</div>
+        <div class="result-chip" id="resultChip">Awaiting data</div>
+      </div>
+      <div class="result-details" id="resultDetails">
+        Fill the form and click Predict to see crop health status.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:5000/predict";
+
+    const form = document.getElementById("crop-form");
+    const clearBtn = document.getElementById("clearBtn");
+    const resultCard = document.getElementById("resultCard");
+    const resultLabel = document.getElementById("resultLabel");
+    const resultChip = document.getElementById("resultChip");
+    const resultDetails = document.getElementById("resultDetails");
+    const toast = document.getElementById("toast");
+    const burst = document.getElementById("burst");
+
+    const cropType = document.getElementById("cropType");
+    const soilType = document.getElementById("soilType");
+    const phValue = document.getElementById("phValue");
+    const potassium = document.getElementById("potassium");
+    const phosphorus = document.getElementById("phosphorus");
+    const sunlight = document.getElementById("sunlight");
+    const temperature = document.getElementById("temperature");
+    const humidity = document.getElementById("humidity");
+
+    const demoHealthyBtn = document.getElementById("demoHealthy");
+    const demoUnhealthyBtn = document.getElementById("demoUnhealthy");
+
+    function showToast(message, type = "success") {
+      toast.textContent = message;
+      toast.className = "toast " + type;
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 2500);
+    }
+
+    function animateBurst() {
+      burst.classList.remove("active");
+      void burst.offsetWidth;
+      burst.classList.add("active");
+    }
+
+    function resetForm() {
+      form.reset();
+    }
+
+    // ✅ Demo Healthy values (model real healthy pattern)
+    demoHealthyBtn.addEventListener("click", () => {
+      cropType.value = "Cabbage";
+      soilType.value = "Loamy Soil";
+      phValue.value = 6.10;
+      potassium.value = 323.32;
+      phosphorus.value = 84.18;
+      sunlight.value = 8.39;
+      temperature.value = 22.24;
+      humidity.value = 75.52;
+      showToast("Loaded Healthy sample ✨", "success");
+    });
+
+    // ✅ Demo Unhealthy values (extreme / poor conditions)
+    demoUnhealthyBtn.addEventListener("click", () => {
+      cropType.value = "Tomato";
+      soilType.value = "Clay Soil";
+      phValue.value = 5.0;
+      potassium.value = 400.0;
+      phosphorus.value = 40.0;
+      sunlight.value = 4.0;
+      temperature.value = 32.0;
+      humidity.value = 90.0;
+      showToast("Loaded Unhealthy sample ⚠️", "error");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // ✅ Frontend validation – avoid empty / NaN inputs
+      if (!cropType.value || !soilType.value) {
+        showToast("Please select crop & soil type", "error");
+        return;
+      }
+
+      const numericFields = [
+        phValue,
+        potassium,
+        phosphorus,
+        sunlight,
+        temperature,
+        humidity,
+      ];
+
+      for (const field of numericFields) {
+        if (!field.value || isNaN(parseFloat(field.value))) {
+          showToast("Please fill all numeric fields correctly", "error");
+          return;
+        }
+      }
+
+      const payload = {
+        features: {
+          "Crop type": cropType.value,
+          "Soil Type": soilType.value,
+          "PH Value": parseFloat(phValue.value),
+          "Potassium (ppm)": parseFloat(potassium.value),
+          "Phosphorus (ppm)": parseFloat(phosphorus.value),
+          "Sunlight Hours": parseFloat(sunlight.value),
+          "Temperature (°C)": parseFloat(temperature.value),
+          "Humidity (%)": parseFloat(humidity.value),
+        },
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || "Server error");
+        }
+
+        const data = await res.json();
+
+        const encoded = Number(data.encoded);
+        const label = data.label;
+
+        resultCard.style.display = "block";
+        resultCard.classList.remove("healthy", "unhealthy");
+
+        if (encoded === 1) {
+          resultCard.classList.add("healthy");
+          resultLabel.textContent = "Healthy ✅";
+          resultChip.textContent = "Good condition";
+          resultDetails.textContent =
+            "The model predicts this crop is in a healthy state under the given conditions.";
+        } else {
+          resultCard.classList.add("unhealthy");
+          resultLabel.textContent = "Not Healthy ⚠️";
+          resultChip.textContent = "Needs attention";
+          resultDetails.textContent =
+            "The model predicts this crop may be unhealthy. Consider adjusting soil nutrients, water, or climate.";
+        }
+
+        animateBurst();
+        showToast("Prediction received!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "Failed to get prediction", "error");
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      resetForm();
+      resultCard.style.display = "none";
+      showToast("Form cleared", "success");
+    });
+  </script>
+</body>
+</html>
